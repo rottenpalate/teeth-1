@@ -1,0 +1,2369 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="noir" data-font="inter" data-size="md">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TEETH // 01 — Lorebook Editor</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- SortableJS for smooth touch & desktop drag-and-drop -->
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+
+  <!-- Google Fonts: Inter, Newsreader (Editorial), Lexend (Readability), JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lexend:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+
+  <!-- OpenDyslexic Font CDN -->
+  <link href="https://fonts.cdnfonts.com/css/opendyslexic" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       MOODBOARD THEME TOKENS
+       ========================================================================= */
+
+    /* 1. NOIR — Monochrome Manga / Zine Dark (Moodboard 4) */
+    :root,
+    [data-theme="noir"] {
+      --bg-app: #09090b;
+      --bg-surface: #111114;
+      --bg-surface-2: #18181c;
+      --bg-input: #0d0d10;
+      --border-subtle: #242429;
+      --border-strong: #3a3a42;
+      --text-primary: #f4f4f6;
+      --text-secondary: #a1a1aa;
+      --text-muted: #666670;
+      --accent-bg: #f4f4f6;
+      --accent-text: #09090b;
+      --accent-secondary: #d4d4d8;
+      --accent-soft: rgba(244, 244, 246, 0.09);
+      --accent-ring: rgba(244, 244, 246, 0.25);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --success: #e4e4e7;
+      --success-soft: rgba(228, 228, 231, 0.14);
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+      --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.78);
+    }
+
+    /* 2. CRIMSON — Baroque Rose & Antique Gold Dark (Moodboard 3) */
+    [data-theme="crimson"] {
+      --bg-app: #12080a;
+      --bg-surface: #1b0d10;
+      --bg-surface-2: #261217;
+      --bg-input: #14090c;
+      --border-subtle: #3a1c23;
+      --border-strong: #5c2b36;
+      --text-primary: #f5ebe8;
+      --text-secondary: #c29da3;
+      --text-muted: #886168;
+      --accent-bg: #d9ae62;
+      --accent-text: #16090b;
+      --accent-secondary: #c93b4f;
+      --accent-soft: rgba(217, 174, 98, 0.13);
+      --accent-ring: rgba(217, 174, 98, 0.35);
+      --danger: #ef5366;
+      --danger-soft: rgba(239, 83, 102, 0.16);
+      --success: #d9ae62;
+      --success-soft: rgba(217, 174, 98, 0.16);
+      --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.78);
+    }
+
+    /* 3. SOLSTICE — Delft Blue Waves & Burnished Gold Soft Light (Moodboard 1) */
+    [data-theme="solstice"] {
+      --bg-app: #eff3f8;
+      --bg-surface: #f9fbfd;
+      --bg-surface-2: #e6edf5;
+      --bg-input: #ffffff;
+      --border-subtle: #d3dfec;
+      --border-strong: #aec2d8;
+      --text-primary: #1a2838;
+      --text-secondary: #4c627a;
+      --text-muted: #7a8fa6;
+      --accent-bg: #2a4a70;
+      --accent-text: #f8fafc;
+      --accent-secondary: #b88425;
+      --accent-soft: rgba(42, 74, 112, 0.09);
+      --accent-ring: rgba(184, 132, 37, 0.3);
+      --danger: #c4424c;
+      --danger-soft: rgba(196, 66, 76, 0.11);
+      --success: #b88425;
+      --success-soft: rgba(184, 132, 37, 0.13);
+      --shadow-card: 0 1px 3px rgba(26, 40, 56, 0.05);
+      --shadow-modal: 0 22px 54px rgba(26, 40, 56, 0.18);
+    }
+
+    /* 4. ATELIER — Vintage Olive, Cream Paper & Sepia Soft Light (Moodboard 2) */
+    [data-theme="atelier"] {
+      --bg-app: #f3eee5;
+      --bg-surface: #faf7f1;
+      --bg-surface-2: #eae2d4;
+      --bg-input: #ffffff;
+      --border-subtle: #dcd2c0;
+      --border-strong: #bfb097;
+      --text-primary: #26201a;
+      --text-secondary: #5f5448;
+      --text-muted: #8a7e70;
+      --accent-bg: #4c6443;
+      --accent-text: #faf7f1;
+      --accent-secondary: #8c6239;
+      --accent-soft: rgba(76, 100, 67, 0.1);
+      --accent-ring: rgba(76, 100, 67, 0.28);
+      --danger: #b84444;
+      --danger-soft: rgba(184, 68, 68, 0.11);
+      --success: #4c6443;
+      --success-soft: rgba(76, 100, 67, 0.12);
+      --shadow-card: 0 1px 3px rgba(38, 32, 26, 0.05);
+      --shadow-modal: 0 22px 54px rgba(38, 32, 26, 0.18);
+    }
+
+    /* =========================================================================
+       FONT CHOICES (Including Dyslexia-Friendly Options)
+       ========================================================================= */
+    [data-font="inter"] {
+      --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-ui: 'Inter', system-ui, -apple-system, sans-serif;
+      --letter-spacing: -0.005em;
+      --line-height: 1.5;
+    }
+
+    [data-font="editorial"] {
+      --font-body: 'Newsreader', Georgia, serif;
+      --font-ui: 'Inter', system-ui, sans-serif;
+      --letter-spacing: 0em;
+      --line-height: 1.55;
+    }
+
+    [data-font="opendyslexic"] {
+      --font-body: 'OpenDyslexic', 'Lexend', sans-serif;
+      --font-ui: 'OpenDyslexic', 'Lexend', sans-serif;
+      --letter-spacing: 0.03em;
+      --line-height: 1.75;
+    }
+
+    [data-font="lexend"] {
+      --font-body: 'Lexend', system-ui, sans-serif;
+      --font-ui: 'Lexend', system-ui, sans-serif;
+      --letter-spacing: 0.015em;
+      --line-height: 1.65;
+    }
+
+    [data-font="mono"] {
+      --font-body: 'JetBrains Mono', monospace;
+      --font-ui: 'JetBrains Mono', monospace;
+      --letter-spacing: -0.01em;
+      --line-height: 1.55;
+    }
+
+    /* Font Sizes */
+    [data-size="sm"] { font-size: 13.5px; }
+    [data-size="md"] { font-size: 14.5px; }
+    [data-size="lg"] { font-size: 16.5px; }
+
+    /* =========================================================================
+       SLEEK BASE & COMPONENT STYLES
+       ========================================================================= */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      letter-spacing: var(--letter-spacing);
+      line-height: var(--line-height);
+      transition: background-color 0.22s ease, color 0.22s ease;
+      overflow-x: hidden;
+    }
+
+    .ui-font { font-family: var(--font-ui); }
+    .mono-font { font-family: 'JetBrains Mono', monospace; }
+
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .surface-nested {
+      background-color: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+    }
+
+    .field-input {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: 9px;
+      padding: 0.52rem 0.78rem;
+      width: 100%;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      font-family: var(--font-body);
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--border-strong);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+
+    .field-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .btn-primary {
+      background-color: var(--accent-bg);
+      color: var(--accent-text);
+      border-radius: 9px;
+      font-weight: 600;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-primary:active { transform: scale(0.97); }
+
+    .btn-secondary {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-surface-2);
+      border-color: var(--border-strong);
+    }
+
+    .btn-danger {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid transparent;
+      border-radius: 9px;
+      transition: border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-danger:hover {
+      border-color: var(--danger);
+    }
+
+    .pill-badge {
+      background-color: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      border-radius: 9999px;
+      padding: 0.18rem 0.6rem;
+      font-size: 0.72rem;
+      font-family: var(--font-ui);
+    }
+
+    /* Sleek Entry Card with Left Status Rail */
+    .entry-card {
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .entry-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .entry-rail {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      transition: background-color 0.2s ease;
+    }
+
+    /* Modern Pill Toggle Switch */
+    .toggle-switch {
+      width: 34px;
+      height: 19px;
+      border-radius: 999px;
+      background-color: var(--bg-surface-2);
+      border: 1px solid var(--border-strong);
+      position: relative;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background-color: var(--text-muted);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+    }
+
+    .toggle-switch[data-on="true"] {
+      background-color: var(--accent-bg);
+      border-color: var(--accent-bg);
+    }
+
+    .toggle-switch[data-on="true"]::after {
+      transform: translateX(15px);
+      background-color: var(--accent-text);
+    }
+
+    /* Custom Checkbox */
+    .lore-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 1.05rem;
+      height: 1.05rem;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 5px;
+      background-color: var(--bg-input);
+      display: inline-grid;
+      place-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .lore-checkbox:checked {
+      background-color: var(--accent-bg);
+      border-color: var(--accent-bg);
+    }
+
+    .lore-checkbox:checked::after {
+      content: "";
+      width: 0.32rem;
+      height: 0.56rem;
+      border: solid var(--accent-text);
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg) translate(-1px, -1px);
+    }
+
+    /* Sortable Drag Visuals */
+    .sortable-ghost {
+      opacity: 0.35;
+      border: 1.5px dashed var(--accent-bg) !important;
+    }
+
+    .sortable-chosen {
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    .drag-handle {
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .drag-handle:active {
+      cursor: grabbing;
+    }
+
+    /* Smooth Scrollbars */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
+    }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      background-color: rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(6px);
+    }
+
+    select.field-input { cursor: pointer; }
+  </style>
+</head>
+
+<body class="min-h-screen pb-28">
+
+  <!-- =========================================================================
+       SLEEK TOP STICKY HEADER
+       ========================================================================= -->
+  <header class="sticky top-0 z-30 border-b backdrop-blur-xl" style="background-color: color-mix(in srgb, var(--bg-app) 84%, transparent); border-color: var(--border-subtle);">
+    <div class="max-w-3xl mx-auto px-3 sm:px-5 h-13 py-2.5 flex items-center justify-between gap-2">
+      <!-- Brand: TEETH // 01 -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background-color: var(--accent-bg); color: var(--accent-text);">
+          <!-- Minimalist Geometric Fang / Spark Emblem -->
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M5 4h14v5c0 4.5-2.2 10.5-4.5 11-1.3.3-1.8-2.8-2.5-5-.7 2.2-1.2 5.3-2.5 5C7.2 19.5 5 13.5 5 9V4z" />
+          </svg>
+        </div>
+        <div class="flex items-baseline gap-1.5 truncate">
+          <h1 class="text-sm sm:text-base font-bold tracking-[0.14em] uppercase ui-font">TEETH</h1>
+          <span class="mono-font text-[10px] px-1.5 py-0.5 rounded-md font-medium" style="background-color: var(--bg-surface-2); color: var(--text-muted); border: 1px solid var(--border-subtle);">01</span>
+        </div>
+      </div>
+
+      <!-- Quick Header Actions -->
+      <div class="flex items-center gap-1.5">
+        <button id="btn-import" class="btn-secondary ui-font px-2.5 py-1.5 text-xs flex items-center gap-1.5" title="Import Lorebook JSON">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span class="hidden sm:inline">Import</span>
+        </button>
+        <input type="file" id="file-import-input" accept=".json,application/json" class="hidden" />
+
+        <button id="btn-export" class="btn-secondary ui-font px-2.5 py-1.5 text-xs flex items-center gap-1.5" title="Export JanitorAI / SillyTavern JSON">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span class="hidden sm:inline">Export</span>
+        </button>
+
+        <button id="btn-appearance" class="btn-primary ui-font px-2.5 py-1.5 text-xs flex items-center gap-1.5" title="Themes & Dyslexia-Friendly Fonts">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+          </svg>
+          <span>Themes</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       MAIN WORKSPACE
+       ========================================================================= -->
+  <main class="max-w-3xl mx-auto px-3 sm:px-5 pt-4 space-y-4">
+
+    <!-- Sleek Book Switcher & Collapsible Settings Card -->
+    <section class="surface-card overflow-hidden">
+      <div class="p-3 sm:px-4 flex items-center gap-2">
+        <div class="relative flex-1 min-w-0">
+          <select id="book-switcher" class="field-input font-semibold text-sm pr-8 truncate" aria-label="Select Lorebook"></select>
+        </div>
+
+        <button id="btn-new-book" class="btn-secondary p-2 shrink-0" title="New Lorebook">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+        </button>
+
+        <button id="btn-duplicate-book" class="btn-secondary p-2 shrink-0" title="Duplicate Lorebook">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+        </button>
+
+        <button id="toggle-book-settings" class="btn-secondary px-2.5 py-2 shrink-0 flex items-center gap-1.5 text-xs ui-font" title="Book Settings">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+          </svg>
+          <svg id="book-settings-chevron" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Compact Live Stats Strip -->
+      <div class="px-3 sm:px-4 pb-3 flex items-center justify-between gap-2 flex-wrap">
+        <div id="book-stats-pills" class="flex flex-wrap items-center gap-1.5"></div>
+        <span id="book-source-pill" class="mono-font text-[10px] uppercase tracking-wider" style="color: var(--text-muted);">Local Draft</span>
+      </div>
+
+      <!-- Collapsible Book Settings Body -->
+      <div id="book-settings-body" class="hidden px-3.5 sm:px-4 pb-4 pt-3 space-y-3 border-t" style="border-color: var(--border-subtle); background-color: var(--bg-surface-2);">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] mono-font uppercase tracking-wider mb-1" style="color: var(--text-muted);">Book Name</label>
+            <input type="text" id="book-name-input" class="field-input text-sm" placeholder="Lorebook name..." />
+          </div>
+          <div>
+            <label class="block text-[11px] mono-font uppercase tracking-wider mb-1" style="color: var(--text-muted);">Folder</label>
+            <input type="text" id="book-folder-input" class="field-input text-sm" placeholder="No folder" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div class="sm:col-span-3">
+            <label class="block text-[11px] mono-font uppercase tracking-wider mb-1" style="color: var(--text-muted);">Description</label>
+            <input type="text" id="book-desc-input" class="field-input text-sm" placeholder="Optional description..." />
+          </div>
+          <div>
+            <label class="block text-[11px] mono-font uppercase tracking-wider mb-1" style="color: var(--text-muted);">Scan Depth</label>
+            <input type="number" id="book-scan-depth" class="field-input text-sm" min="0" max="100" value="4" />
+          </div>
+        </div>
+
+        <div class="pt-1 flex items-center justify-between gap-2">
+          <button id="btn-export-inline" class="btn-secondary ui-font text-xs px-3 py-1.5">
+            Download JSON
+          </button>
+          <button id="btn-delete-book" class="btn-danger ui-font text-xs px-3 py-1.5 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            Delete Book
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         ENTRIES HEADER, CONTROLS, SEARCH & FILTER
+         ========================================================================= -->
+    <section class="space-y-2.5 pt-1">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="entries-heading" class="text-sm mono-font uppercase tracking-widest font-semibold" style="color: var(--text-secondary);">Entries (0)</h2>
+
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button id="btn-toggle-select" class="btn-secondary ui-font px-2.5 py-1.5 text-xs flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="4" y="4" width="16" height="16" rx="3" />
+            </svg>
+            <span id="select-btn-label">Select</span>
+          </button>
+
+          <button id="btn-token-counts" class="btn-secondary ui-font px-2.5 py-1.5 text-xs flex items-center gap-1.5">
+            <span class="mono-font font-semibold opacity-75">#</span>
+            <span>Tokens</span>
+          </button>
+
+          <button id="btn-new-entry" class="btn-primary ui-font px-3 py-1.5 text-xs flex items-center gap-1">
+            <span>+</span>
+            <span>New Entry</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Search Input -->
+      <div class="relative">
+        <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--text-muted);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input type="text" id="search-entries" class="field-input pl-9 text-sm" placeholder="Filter by title, key, tag, folder, or content..." />
+      </div>
+
+      <!-- Sort & Filter Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <select id="sort-select" class="field-input ui-font text-xs py-1.5 px-2.5 w-auto">
+            <option value="custom">↕ Custom (Drag)</option>
+            <option value="order">↕ Order</option>
+            <option value="alpha">↕ Title A–Z</option>
+            <option value="tokens">↕ Tokens</option>
+          </select>
+
+          <select id="filter-status" class="field-input ui-font text-xs py-1.5 px-2.5 w-auto">
+            <option value="all">All status</option>
+            <option value="active">Active</option>
+            <option value="disabled">Disabled</option>
+            <option value="constant">Constant</option>
+          </select>
+
+          <select id="filter-folder" class="field-input ui-font text-xs py-1.5 px-2.5 w-auto">
+            <option value="all">All folders</option>
+          </select>
+        </div>
+
+        <span id="drag-hint" class="text-[11px] mono-font" style="color: var(--text-muted);">
+          Drag ⋮⋮ to reorder
+        </span>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         DRAGGABLE ENTRIES LIST
+         ========================================================================= -->
+    <section id="entries-list" class="space-y-3"></section>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden surface-card p-8 text-center space-y-3">
+      <div class="text-2xl opacity-60">✦</div>
+      <p class="font-medium">No entries match your view</p>
+      <p class="text-sm" style="color: var(--text-secondary);">Create a new entry or clear your search filters.</p>
+      <button id="btn-empty-new" class="btn-primary ui-font px-4 py-2 text-sm">+ Create Entry</button>
+    </div>
+  </main>
+
+  <!-- =========================================================================
+       STICKY BULK ACTION BAR (Visible when Select Mode or items checked)
+       ========================================================================= -->
+  <div id="bulk-bar" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-2xl surface-card p-2.5 sm:px-4 shadow-2xl border" style="border-color: var(--border-strong); box-shadow: var(--shadow-modal);">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span id="bulk-count-badge" class="pill-badge font-semibold" style="background-color: var(--accent-soft); color: var(--text-primary);">0 selected</span>
+        <button id="btn-bulk-select-all" class="btn-secondary ui-font text-xs px-2.5 py-1.5">Select All</button>
+      </div>
+
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button id="btn-bulk-enable" class="btn-secondary ui-font text-xs px-2.5 py-1.5">Enable</button>
+        <button id="btn-bulk-disable" class="btn-secondary ui-font text-xs px-2.5 py-1.5">Disable</button>
+        <button id="btn-bulk-folder" class="btn-secondary ui-font text-xs px-2.5 py-1.5">Move Folder</button>
+        <button id="btn-bulk-delete" class="btn-danger ui-font text-xs px-3 py-1.5 font-semibold">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: TOKEN COUNTS (Inspired by Screenshot 5)
+       ========================================================================= -->
+  <div id="modal-tokens" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-5">
+    <div class="surface-card w-full max-w-xl max-h-[86vh] flex flex-col overflow-hidden" style="box-shadow: var(--shadow-modal);">
+      <!-- Header -->
+      <div class="px-5 py-4 flex items-start justify-between border-b" style="border-color: var(--border-subtle);">
+        <div>
+          <h3 class="text-lg font-semibold leading-tight">Lorebook token counts</h3>
+          <p id="token-modal-bookname" class="text-xs ui-font mt-0.5" style="color: var(--text-secondary);"></p>
+        </div>
+        <button data-close-modal="modal-tokens" class="p-1.5 rounded-lg hover:opacity-75" style="color: var(--text-secondary);" aria-label="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Scrollable Body -->
+      <div id="token-modal-body" class="p-4 sm:p-5 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: APPEARANCE (MOODBOARD THEMES & DYSLEXIA-FRIENDLY FONTS)
+       ========================================================================= -->
+  <div id="modal-appearance" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-5">
+    <div class="surface-card w-full max-w-md max-h-[88vh] flex flex-col overflow-hidden" style="box-shadow: var(--shadow-modal);">
+      <div class="px-5 py-4 flex items-center justify-between border-b" style="border-color: var(--border-subtle);">
+        <div>
+          <h3 class="text-base font-semibold tracking-tight">Themes & Typography</h3>
+          <p class="text-[11px] mono-font" style="color: var(--text-muted);">TEETH // 01 APPEARANCE</p>
+        </div>
+        <button data-close-modal="modal-appearance" class="p-1.5 rounded-lg hover:opacity-75" style="color: var(--text-secondary);">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5 ui-font">
+        <!-- Moodboard Theme Picker -->
+        <div class="space-y-2.5">
+          <label class="text-[11px] mono-font font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Moodboard Themes</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <!-- Noir (Moodboard 4: Monochrome Zine) -->
+            <button data-set-theme="noir" class="theme-option p-3 rounded-xl border text-left transition space-y-2" style="background:#0f0f12; color:#f4f4f6; border-color:#2c2c34;">
+              <div class="flex items-center gap-1.5">
+                <span class="w-3.5 h-3.5 rounded-full border border-white/20" style="background:#09090b;"></span>
+                <span class="w-3.5 h-3.5 rounded-full" style="background:#71717a;"></span>
+                <span class="w-3.5 h-3.5 rounded-full" style="background:#f4f4f6;"></span>
+              </div>
+              <div>
+                <div class="text-xs font-semibold">Noir Zine</div>
+                <div class="text-[10px] opacity-65">Monochrome dark</div>
+              </div>
+            </button>
+
+            <!-- Crimson (Moodboard 3: Baroque Rose & Gold) -->
+            <button data-set-theme="crimson" class="theme-option p-3 rounded-xl border text-left transition space-y-2" style="background:#1b0d10; color:#f5ebe8; border-color:#4d222c;">
+              <div class="flex items-center gap-1.5">
+                <span class="w-3.5 h-3.5 rounded-full" style="background:#4a131e;"></span>
+                <span class="w-3.5 h-3.5 rounded-full" style="background:#c93b4f;"></span>
+                <span class="w-3.5 h-3.5 rounded-full" style="background:#d9ae62;"></span>
+              </div>
+              <div>
+                <div class="text-xs font-semibold">Crimson</div>
+                <div class="text-[10px] opacity-70">Rose & gold dark</div>
+              </div>
+            </button>
+
+            <!-- Solstice (Moodboard 1: Delft Blue & Gold) -->
+            <button data-set-theme="solstice" class="theme-option p-3 rounded-xl border text-left transition space-y-2" style="background:#f9fbfd; color:#1a2838; border-color:#c6d6e6;">
+              <div class="flex items-center gap-1.5">
+                <span class="w-3.5 h-3.5 rounded-full" style="background:#e6edf5;"></span>
+                <span class="w-3.5 h-3.5 rounded-full" style="background:#2a4a70;"></span>
+                <span class="w-3.5 h-3.5 rounded-full" style="background:#c4902c;"></span>
+              </div>
+              <div>
+                <div class="text-xs font-semibold">Solstice</div>
+                <div class="text-[10px] opacity-70">Blue & gold light</div>
+              </div>
+            </button>
+
+            <!-- Atelier (Moodboard 2: Olive & Sepia) -->
+            <button data-set-theme="atelier" class="theme-option p-3 rounded-xl border text-left transition space-y-2" style="background:#faf7f1; color:#26201a; border-color:#d4c7b2;">
+              <div class="flex items-center gap-1.5">
+                <span class="w-3.5 h-3.5 rounded-full" style="background:#eae2d4;"></span>
+                <span class="w-3.5 h-3.5 rounded-full" style="background:#4c6443;"></span>
+                <span class="w-3.5 h-3.5 rounded-full" style="background:#8c6239;"></span>
+              </div>
+              <div>
+                <div class="text-xs font-semibold">Atelier</div>
+                <div class="text-[10px] opacity-70">Olive & cream light</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Font Picker -->
+        <div class="space-y-2">
+          <label class="text-[11px] mono-font font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Font Family</label>
+          <div class="space-y-1.5">
+            <button data-set-font="inter" class="font-option w-full p-2.5 rounded-xl border text-left flex items-center justify-between transition" style="border-color: var(--border-subtle); background: var(--bg-surface-2);">
+              <span style="font-family: 'Inter', sans-serif;" class="text-sm">Inter Sleek</span>
+              <span class="text-[11px]" style="color: var(--text-muted);">Default Sans</span>
+            </button>
+            <button data-set-font="opendyslexic" class="font-option w-full p-2.5 rounded-xl border text-left flex items-center justify-between transition" style="border-color: var(--border-subtle); background: var(--bg-surface-2);">
+              <span style="font-family: 'OpenDyslexic', 'Lexend', sans-serif;" class="text-sm">OpenDyslexic</span>
+              <span class="pill-badge text-[10px]">Dyslexia Friendly</span>
+            </button>
+            <button data-set-font="lexend" class="font-option w-full p-2.5 rounded-xl border text-left flex items-center justify-between transition" style="border-color: var(--border-subtle); background: var(--bg-surface-2);">
+              <span style="font-family: 'Lexend', sans-serif;" class="text-sm">Lexend Readable</span>
+              <span class="pill-badge text-[10px]">Low Visual Stress</span>
+            </button>
+            <button data-set-font="editorial" class="font-option w-full p-2.5 rounded-xl border text-left flex items-center justify-between transition" style="border-color: var(--border-subtle); background: var(--bg-surface-2);">
+              <span style="font-family: 'Newsreader', serif; font-size: 1rem;">Newsreader Serif</span>
+              <span class="text-[11px]" style="color: var(--text-muted);">Editorial</span>
+            </button>
+            <button data-set-font="mono" class="font-option w-full p-2.5 rounded-xl border text-left flex items-center justify-between transition" style="border-color: var(--border-subtle); background: var(--bg-surface-2);">
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;">JetBrains Mono</span>
+              <span class="text-[11px]" style="color: var(--text-muted);">Code / Prompt</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Text Size -->
+        <div class="space-y-2">
+          <label class="text-[11px] mono-font font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Text Size</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button data-set-size="sm" class="size-option btn-secondary py-2 text-xs font-medium">Compact</button>
+            <button data-set-size="md" class="size-option btn-secondary py-2 text-sm font-medium">Default</button>
+            <button data-set-size="lg" class="size-option btn-secondary py-2 text-base font-medium">Large</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: FULLSCREEN CONTENT EDITOR
+       ========================================================================= -->
+  <div id="modal-fullscreen" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-6">
+    <div class="surface-card w-full max-w-3xl h-[85vh] flex flex-col overflow-hidden" style="box-shadow: var(--shadow-modal);">
+      <div class="px-5 py-3.5 flex items-center justify-between border-b" style="border-color: var(--border-subtle);">
+        <div class="min-w-0">
+          <h3 id="fullscreen-title" class="font-semibold truncate">Edit Content</h3>
+          <span id="fullscreen-tokens" class="text-xs ui-font" style="color: var(--text-muted);"># 0 tokens</span>
+        </div>
+        <button data-close-modal="modal-fullscreen" class="btn-primary ui-font px-3.5 py-1.5 text-xs">Done</button>
+      </div>
+      <div class="p-4 flex-1 flex flex-col">
+        <textarea id="fullscreen-textarea" class="field-input flex-1 resize-none text-base leading-relaxed" placeholder="Write your lorebook entry content..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: CUSTOM CONFIRMATION / PROMPT DIALOG (No native alert/confirm)
+       ========================================================================= -->
+  <div id="modal-dialog" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="surface-card w-full max-w-sm p-5 space-y-4" style="box-shadow: var(--shadow-modal);">
+      <h3 id="dialog-title" class="text-lg font-semibold">Confirm</h3>
+      <p id="dialog-message" class="text-sm" style="color: var(--text-secondary);"></p>
+      <input type="text" id="dialog-input" class="hidden field-input" placeholder="Enter value..." />
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="dialog-cancel" class="btn-secondary ui-font px-3.5 py-2 text-xs font-medium">Cancel</button>
+        <button id="dialog-confirm" class="btn-primary ui-font px-4 py-2 text-xs font-semibold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       TOAST NOTIFICATION
+       ========================================================================= -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+    <div id="toast-inner" class="px-4 py-2 rounded-full text-xs ui-font font-medium shadow-lg" style="background-color: var(--accent-bg); color: var(--accent-text);">
+      Saved
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       APPLICATION SCRIPT
+       ========================================================================= -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* -----------------------------------------------------------------------
+         CONSTANTS & OPTIONS (Compatible with JanitorAI & SillyTavern V2)
+         ----------------------------------------------------------------------- */
+      const STORAGE_KEY = 'teeth1_lorebook_v1';
+      const PREFS_KEY = 'teeth1_prefs_v1';
+
+      const POSITIONS = [
+        { value: 0, label: 'Before Char Defs', short: 'Before Char' },
+        { value: 1, label: 'After Char Defs', short: 'After Char' },
+        { value: 2, label: "Top of Author's Note", short: 'Top AN' },
+        { value: 3, label: "Bottom of Author's Note", short: 'Bot AN' },
+        { value: 4, label: 'At Depth', short: '@ Depth' },
+        { value: 5, label: 'Before Example', short: 'Before Ex' },
+        { value: 6, label: 'After Example', short: 'After Ex' },
+        { value: 7, label: 'Outlet', short: 'Outlet' }
+      ];
+
+      const ROLES = [
+        { value: 0, label: 'System', short: 'Sys' },
+        { value: 1, label: 'User', short: 'Usr' },
+        { value: 2, label: 'Assistant', short: 'Ast' }
+      ];
+
+      const SELECTIVE_LOGIC = [
+        { value: 0, label: 'AND Any Key' },
+        { value: 1, label: 'NOT All Keys' },
+        { value: 2, label: 'NOT Any Key' },
+        { value: 3, label: 'AND All Keys' }
+      ];
+
+      /* -----------------------------------------------------------------------
+         UTILITIES
+         ----------------------------------------------------------------------- */
+      function uuid() {
+        if (crypto && crypto.randomUUID) return crypto.randomUUID();
+        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+          const r = (Math.random() * 16) | 0;
+          return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+        });
+      }
+
+      /**
+       * Fast, accurate GPT/LLM token estimator (BPE-like word/punctuation heuristic).
+       */
+      function estimateTokens(text) {
+        if (!text || !text.trim()) return 0;
+        const cleaned = text.trim();
+        const words = cleaned.split(/\s+/).length;
+        const chars = cleaned.length;
+        return Math.max(1, Math.round((chars / 4 + words * 1.3) / 2));
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        const inner = document.getElementById('toast-inner');
+        inner.textContent = msg;
+        toast.classList.remove('opacity-0');
+        toast.classList.add('opacity-100');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          toast.classList.remove('opacity-100');
+          toast.classList.add('opacity-0');
+        }, 2100);
+      }
+
+      function createDefaultEntry(overrides = {}) {
+        return {
+          uid: uuid(),
+          comment: 'New Entry',
+          outletName: '',
+          folder: 'Unfiled',
+          tags: [],
+          key: [],
+          keysecondary: [],
+          content: '',
+          // Injection
+          position: 4, // At Depth
+          depth: 1,
+          role: 0, // System
+          order: 100,
+          // Activation
+          constant: false,
+          vectorized: false,
+          disable: false,
+          useProbability: true,
+          probability: 100,
+          selective: true,
+          selectiveLogic: 0,
+          caseSensitive: false,
+          matchWholeWords: false,
+          useRegex: false,
+          scanDepth: null,
+          // Group
+          group: '',
+          groupWeight: 100,
+          groupOverride: false,
+          // Timing
+          priority: 10,
+          sticky: 0,
+          cooldown: 0,
+          delay: 0,
+          // Recursion
+          preventRecursion: false,
+          excludeRecursion: false,
+          delayUntilRecursion: false,
+          // Metadata
+          automationId: '',
+          ...overrides
+        };
+      }
+
+      function createSampleState() {
+        const bookId = uuid();
+        return {
+          activeBookId: bookId,
+          books: [
+            {
+              id: bookId,
+              name: 'World & Style Add-on',
+              description: 'Starter lorebook ready for JanitorAI & SillyTavern.',
+              folder: '',
+              source: 'Sample Book',
+              scanDepth: 4,
+              entries: [
+                createDefaultEntry({
+                  comment: 'Slow-Burn Pacing',
+                  folder: 'Writing Style',
+                  tags: ['pacing', 'core'],
+                  constant: true,
+                  disable: false,
+                  order: 1,
+                  depth: 1,
+                  content: 'Maintain a grounded, unhurried pace. Allow scenes to breathe through sensory details, body language, and subtext rather than rushing emotional beats.'
+                }),
+                createDefaultEntry({
+                  comment: 'Scene Timestamp Header',
+                  folder: 'Formatting',
+                  tags: ['ui', 'topbar'],
+                  constant: true,
+                  disable: true,
+                  order: 0,
+                  depth: 1,
+                  content: '<topbar>\nAlways begin your messages with a timestamp and location block in this exact format:\n[DD.MM.YYYY | HH:MM | Current Location]\n</topbar>'
+                }),
+                createDefaultEntry({
+                  comment: 'The Old Harbor District',
+                  folder: 'Locations',
+                  tags: ['world', 'city'],
+                  key: ['harbor', 'docks', 'pier'],
+                  keysecondary: ['night', 'fog'],
+                  constant: false,
+                  disable: false,
+                  order: 10,
+                  position: 1,
+                  content: 'The Old Harbor smells of wet timber, coal smoke, and brine. Lanterns sway along the stone seawall, and dockworkers speak in hushed tones whenever the fog rolls in.'
+                })
+              ]
+            }
+          ]
+        };
+      }
+
+      /* -----------------------------------------------------------------------
+         STATE MANAGEMENT
+         ----------------------------------------------------------------------- */
+      let state = loadState();
+      let ui = {
+        bookSettingsOpen: false,
+        expandedEntryIds: new Set(),
+        expandedSections: {}, // { [entryUid]: { injection: false, activation: false, group: false, timing: false, recursion: false, metadata: false } }
+        selectMode: false,
+        selectedIds: new Set(),
+        searchQuery: '',
+        sortBy: 'custom',
+        filterStatus: 'all',
+        filterFolder: 'all',
+        fullscreenEntryId: null
+      };
+
+      let sortableInstance = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.books) && parsed.books.length > 0) {
+              return parsed;
+            }
+          }
+        } catch (err) {
+          console.error('Failed to load state:', err);
+        }
+        return createSampleState();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error('Failed to save state:', err);
+        }
+      }
+
+      function getActiveBook() {
+        return state.books.find(b => b.id === state.activeBookId) || state.books[0];
+      }
+
+      /* -----------------------------------------------------------------------
+         PREFERENCES (THEME, FONT, SIZE)
+         ----------------------------------------------------------------------- */
+      function loadPrefs() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+          const validThemes = ['noir', 'crimson', 'solstice', 'atelier'];
+          const theme = validThemes.includes(saved.theme) ? saved.theme : 'noir';
+          applyPrefs({
+            theme,
+            font: saved.font || 'inter',
+            size: saved.size || 'md'
+          }, false);
+        } catch {
+          applyPrefs({ theme: 'noir', font: 'inter', size: 'md' }, false);
+        }
+      }
+
+      function applyPrefs(partial, persist = true) {
+        const html = document.documentElement;
+        const current = {
+          theme: html.getAttribute('data-theme') || 'noir',
+          font: html.getAttribute('data-font') || 'inter',
+          size: html.getAttribute('data-size') || 'md',
+          ...partial
+        };
+        html.setAttribute('data-theme', current.theme);
+        html.setAttribute('data-font', current.font);
+        html.setAttribute('data-size', current.size);
+
+        if (persist) {
+          localStorage.setItem(PREFS_KEY, JSON.stringify(current));
+        }
+
+        // Highlight active appearance buttons
+        document.querySelectorAll('[data-set-theme]').forEach(btn => {
+          btn.style.outline = btn.dataset.setTheme === current.theme ? '2px solid var(--accent-bg)' : 'none';
+          btn.style.outlineOffset = '2px';
+        });
+        document.querySelectorAll('[data-set-font]').forEach(btn => {
+          btn.style.borderColor = btn.dataset.setFont === current.font ? 'var(--accent-bg)' : 'var(--border-subtle)';
+        });
+        document.querySelectorAll('[data-set-size]').forEach(btn => {
+          btn.style.borderColor = btn.dataset.setSize === current.size ? 'var(--accent-bg)' : 'var(--border-subtle)';
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         CUSTOM DIALOG (Replaces alert / confirm / prompt)
+         ----------------------------------------------------------------------- */
+      function openDialog({ title, message, confirmText = 'Confirm', danger = false, showInput = false, inputDefault = '' }) {
+        return new Promise(resolve => {
+          const modal = document.getElementById('modal-dialog');
+          const titleEl = document.getElementById('dialog-title');
+          const msgEl = document.getElementById('dialog-message');
+          const inputEl = document.getElementById('dialog-input');
+          const confirmBtn = document.getElementById('dialog-confirm');
+          const cancelBtn = document.getElementById('dialog-cancel');
+
+          titleEl.textContent = title;
+          msgEl.textContent = message;
+          confirmBtn.textContent = confirmText;
+          confirmBtn.className = danger
+            ? 'btn-danger ui-font px-4 py-2 text-xs font-semibold'
+            : 'btn-primary ui-font px-4 py-2 text-xs font-semibold';
+
+          if (showInput) {
+            inputEl.classList.remove('hidden');
+            inputEl.value = inputDefault;
+            setTimeout(() => inputEl.focus(), 50);
+          } else {
+            inputEl.classList.add('hidden');
+          }
+
+          modal.classList.remove('hidden');
+
+          const cleanup = result => {
+            modal.classList.add('hidden');
+            confirmBtn.onclick = null;
+            cancelBtn.onclick = null;
+            resolve(result);
+          };
+
+          confirmBtn.onclick = () => cleanup(showInput ? inputEl.value : true);
+          cancelBtn.onclick = () => cleanup(null);
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         RENDER: BOOK SWITCHER & SETTINGS
+         ----------------------------------------------------------------------- */
+      function renderBookHeader() {
+        const book = getActiveBook();
+        const switcher = document.getElementById('book-switcher');
+
+        switcher.innerHTML = state.books
+          .map(b => `<option value="${escapeHtml(b.id)}" ${b.id === book.id ? 'selected' : ''}>${escapeHtml(b.name || 'Untitled Lorebook')}</option>`)
+          .join('');
+
+        document.getElementById('book-source-pill').textContent = book.source || 'Local Draft';
+        document.getElementById('book-name-input').value = book.name || '';
+        document.getElementById('book-desc-input').value = book.description || '';
+        document.getElementById('book-folder-input').value = book.folder || '';
+        document.getElementById('book-scan-depth').value = book.scanDepth ?? 4;
+
+        // Toggle visibility
+        const body = document.getElementById('book-settings-body');
+        const chev = document.getElementById('book-settings-chevron');
+        body.classList.toggle('hidden', !ui.bookSettingsOpen);
+        chev.style.transform = ui.bookSettingsOpen ? 'rotate(0deg)' : 'rotate(-90deg)';
+
+        // Stats pills
+        const activeEntries = book.entries.filter(e => !e.disable);
+        const constantCount = activeEntries.filter(e => e.constant).length;
+        const activeTokens = activeEntries.reduce((sum, e) => sum + estimateTokens(e.content), 0);
+        const totalTokens = book.entries.reduce((sum, e) => sum + estimateTokens(e.content), 0);
+
+        document.getElementById('book-stats-pills').innerHTML = `
+          <span class="pill-badge">${activeEntries.length}/${book.entries.length} active</span>
+          <span class="pill-badge">${constantCount} constant</span>
+          <span class="pill-badge"># ${activeTokens.toLocaleString()} active tokens</span>
+          <span class="pill-badge">${totalTokens.toLocaleString()} total tokens</span>
+        `;
+
+        // Populate folder filter dropdown
+        const folders = [...new Set(book.entries.map(e => (e.folder || 'Unfiled').trim() || 'Unfiled'))].sort();
+        const folderSelect = document.getElementById('filter-folder');
+        const prevFolder = ui.filterFolder;
+        folderSelect.innerHTML = `<option value="all">All folders</option>` +
+          folders.map(f => `<option value="${escapeHtml(f)}" ${prevFolder === f ? 'selected' : ''}>📁 ${escapeHtml(f)}</option>`).join('');
+      }
+
+      /* -----------------------------------------------------------------------
+         FILTERING & SORTING
+         ----------------------------------------------------------------------- */
+      function getVisibleEntries() {
+        const book = getActiveBook();
+        const q = ui.searchQuery.trim().toLowerCase();
+
+        let list = book.entries.filter(entry => {
+          if (ui.filterStatus === 'active' && entry.disable) return false;
+          if (ui.filterStatus === 'disabled' && !entry.disable) return false;
+          if (ui.filterStatus === 'constant' && !entry.constant) return false;
+
+          const entryFolder = (entry.folder || 'Unfiled').trim() || 'Unfiled';
+          if (ui.filterFolder !== 'all' && entryFolder !== ui.filterFolder) return false;
+
+          if (q) {
+            const haystack = [
+              entry.comment,
+              entry.content,
+              entry.folder,
+              entry.outletName,
+              ...(entry.key || []),
+              ...(entry.keysecondary || []),
+              ...(entry.tags || [])
+            ].join(' ').toLowerCase();
+            if (!haystack.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (ui.sortBy === 'order') {
+          list = [...list].sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+        } else if (ui.sortBy === 'alpha') {
+          list = [...list].sort((a, b) => (a.comment || '').localeCompare(b.comment || ''));
+        } else if (ui.sortBy === 'tokens') {
+          list = [...list].sort((a, b) => estimateTokens(b.content) - estimateTokens(a.content));
+        }
+
+        return list;
+      }
+
+      /* -----------------------------------------------------------------------
+         RENDER: ENTRIES LIST
+         ----------------------------------------------------------------------- */
+      function getInjectionSummary(e) {
+        const pos = POSITIONS.find(p => p.value === Number(e.position))?.label || 'At Depth';
+        const role = ROLES.find(r => r.value === Number(e.role))?.label || 'System';
+        return `${pos}, Depth: ${e.depth ?? 1}, ${role}, Order: ${e.order ?? 0}`;
+      }
+
+      function getActivationSummary(e) {
+        const parts = [];
+        if (e.selective) parts.push('Selective');
+        parts.push(e.constant ? 'Constant' : (e.vectorized ? 'Vectorized' : 'Keyword'));
+        parts.push(e.disable ? 'Disabled' : 'Enabled');
+        if (e.useProbability) parts.push(`${e.probability ?? 100}%`);
+        return parts.join(', ');
+      }
+
+      function isSectionOpen(uid, section) {
+        return Boolean(ui.expandedSections[uid]?.[section]);
+      }
+
+      function renderEntries() {
+        const book = getActiveBook();
+        const visible = getVisibleEntries();
+        const container = document.getElementById('entries-list');
+        const emptyEl = document.getElementById('empty-state');
+
+        document.getElementById('entries-heading').textContent = `Entries (${book.entries.length})`;
+
+        // Dragging only allowed when in custom order & no search filter
+        const canDrag = ui.sortBy === 'custom' && !ui.searchQuery.trim() && ui.filterStatus === 'all' && ui.filterFolder === 'all';
+        document.getElementById('drag-hint').textContent = canDrag
+          ? 'Drag ⋮⋮ to reorder'
+          : 'Switch to Custom & clear filters to drag';
+
+        if (visible.length === 0) {
+          container.innerHTML = '';
+          emptyEl.classList.remove('hidden');
+          destroySortable();
+          renderBulkBar();
+          return;
+        }
+
+        emptyEl.classList.add('hidden');
+
+        container.innerHTML = visible.map(entry => {
+          const isExpanded = ui.expandedEntryIds.has(entry.uid);
+          const isSelected = ui.selectedIds.has(entry.uid);
+          const tokens = estimateTokens(entry.content);
+          const posObj = POSITIONS.find(p => p.value === Number(entry.position)) || POSITIONS[4];
+          const activationLabel = entry.constant ? 'Constant' : (entry.vectorized ? 'Vector' : 'Keyword');
+          const railColor = entry.disable
+            ? 'transparent'
+            : (entry.constant ? 'var(--accent-secondary)' : 'var(--accent-bg)');
+
+          return `
+            <article class="surface-card entry-card ${entry.disable ? 'opacity-65' : ''}" data-entry-id="${escapeHtml(entry.uid)}">
+              <div class="entry-rail" style="background-color: ${railColor};"></div>
+
+              <!-- Sleek Compact Header Row -->
+              <div class="pl-3.5 pr-3 py-2.5 sm:pl-4 sm:pr-3.5 flex items-center gap-2.5">
+                <!-- Checkbox & Drag Handle -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <input type="checkbox"
+                    class="lore-checkbox entry-select-cb ${ui.selectMode ? '' : 'hidden sm:inline-grid opacity-45 hover:opacity-100'}"
+                    data-action="select-entry"
+                    data-uid="${escapeHtml(entry.uid)}"
+                    ${isSelected ? 'checked' : ''}
+                    aria-label="Select entry" />
+
+                  <div class="drag-handle p-1 rounded-md ${canDrag ? 'opacity-45 hover:opacity-100' : 'opacity-15 pointer-events-none'}" title="Drag to reorder">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 16 16">
+                      <circle cx="5.5" cy="3.5" r="1.15" /><circle cx="10.5" cy="3.5" r="1.15" />
+                      <circle cx="5.5" cy="8" r="1.15" /><circle cx="10.5" cy="8" r="1.15" />
+                      <circle cx="5.5" cy="12.5" r="1.15" /><circle cx="10.5" cy="12.5" r="1.15" />
+                    </svg>
+                  </div>
+                </div>
+
+                <!-- Title & Inline Meta -->
+                <div class="flex-1 min-w-0 cursor-pointer py-0.5" data-action="toggle-expand" data-uid="${escapeHtml(entry.uid)}">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h3 class="font-semibold truncate text-[14.5px] leading-snug">${escapeHtml(entry.comment || 'Untitled Entry')}</h3>
+                    ${entry.folder && entry.folder !== 'Unfiled' ? `<span class="text-[10px] mono-font px-1.5 py-0.5 rounded-md" style="background: var(--bg-surface-2); color: var(--text-muted);">${escapeHtml(entry.folder)}</span>` : ''}
+                  </div>
+
+                  <div class="flex items-center gap-2 mt-0.5 text-[11.5px] mono-font flex-wrap" style="color: var(--text-muted);">
+                    <span style="color: ${entry.disable ? 'var(--text-muted)' : 'var(--text-secondary)'};">${activationLabel}</span>
+                    <span class="opacity-40">/</span>
+                    <span>${posObj.short}</span>
+                    <span class="opacity-40">/</span>
+                    <span>#${entry.order ?? 0}</span>
+                    <span class="opacity-40">/</span>
+                    <span data-token-badge="${escapeHtml(entry.uid)}">${tokens}t</span>
+                  </div>
+                </div>
+
+                <!-- Right Controls: Modern Toggle Switch + Expand -->
+                <div class="flex items-center gap-2 shrink-0">
+                  <button data-action="quick-toggle-disable" data-uid="${escapeHtml(entry.uid)}"
+                    class="toggle-switch"
+                    data-on="${!entry.disable}"
+                    title="${entry.disable ? 'Enable Entry' : 'Disable Entry'}"
+                    aria-label="${entry.disable ? 'Enable Entry' : 'Disable Entry'}">
+                  </button>
+
+                  <button data-action="toggle-expand" data-uid="${escapeHtml(entry.uid)}"
+                    class="p-1.5 rounded-lg transition hover:opacity-80"
+                    style="color: var(--text-secondary);"
+                    aria-label="Expand entry">
+                    <svg class="w-4 h-4 transition-transform duration-200 ${isExpanded ? 'rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Expanded Editor -->
+              ${isExpanded ? renderExpandedEditor(entry, tokens) : ''}
+            </article>
+          `;
+        }).join('');
+
+        initSortable(canDrag);
+        renderBulkBar();
+      }
+
+      function renderExpandedEditor(entry, tokens) {
+        const uid = escapeHtml(entry.uid);
+        const tagsHtml = (entry.tags || []).map((t, idx) => `
+          <span class="pill-badge inline-flex items-center gap-1.5">
+            ${escapeHtml(t)}
+            <button data-action="remove-tag" data-uid="${uid}" data-tag-index="${idx}" class="hover:opacity-70 font-bold">&times;</button>
+          </span>
+        `).join('');
+
+        return `
+          <div class="px-3 sm:px-4 pb-4 pt-2 space-y-3 border-t" style="border-color: var(--border-subtle);">
+
+            <!-- Organization Card -->
+            <div class="surface-nested p-3.5 space-y-3">
+              <div class="text-xs ui-font font-semibold tracking-wide" style="color: var(--text-secondary);">Organization</div>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                <div class="sm:col-span-4">
+                  <label class="block text-xs ui-font mb-1" style="color: var(--text-muted);">Folder</label>
+                  <input type="text" class="field-input text-sm" data-field="folder" data-uid="${uid}" value="${escapeHtml(entry.folder || 'Unfiled')}" placeholder="Unfiled" />
+                </div>
+                <div class="sm:col-span-8">
+                  <label class="block text-xs ui-font mb-1" style="color: var(--text-muted);">Add tag</label>
+                  <div class="flex gap-2">
+                    <input type="text" class="field-input text-sm flex-1" id="tag-input-${uid}" placeholder="Type tag & press Add..." />
+                    <button data-action="add-tag" data-uid="${uid}" class="btn-secondary ui-font text-xs px-3 shrink-0">Add tag</button>
+                  </div>
+                </div>
+              </div>
+              ${tagsHtml ? `<div class="flex flex-wrap gap-1.5 pt-0.5">${tagsHtml}</div>` : ''}
+            </div>
+
+            <!-- Identity & Content Card -->
+            <div class="surface-nested p-3.5 space-y-3">
+              <div class="text-xs ui-font font-semibold tracking-wide" style="color: var(--text-secondary);">Identity & Content</div>
+
+              <div>
+                <label class="block text-xs ui-font mb-1" style="color: var(--text-muted);">Comment / Label</label>
+                <input type="text" class="field-input" data-field="comment" data-uid="${uid}" value="${escapeHtml(entry.comment)}" placeholder="Entry title..." />
+              </div>
+
+              <div>
+                <label class="block text-xs ui-font mb-1" style="color: var(--text-muted);">Outlet Name</label>
+                <input type="text" class="field-input" data-field="outletName" data-uid="${uid}" value="${escapeHtml(entry.outletName || '')}" placeholder="Use with {{outlet::name}}" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs ui-font mb-1" style="color: var(--text-muted);">Primary Keys (comma-separated)</label>
+                  <input type="text" class="field-input text-sm" data-field="key" data-uid="${uid}" value="${escapeHtml((entry.key || []).join(', '))}" placeholder="keyword1, keyword2..." />
+                </div>
+                <div>
+                  <label class="block text-xs ui-font mb-1" style="color: var(--text-muted);">Secondary Keys (comma-separated)</label>
+                  <input type="text" class="field-input text-sm" data-field="keysecondary" data-uid="${uid}" value="${escapeHtml((entry.keysecondary || []).join(', '))}" placeholder="optional filter keys..." />
+                </div>
+              </div>
+
+              <!-- Content Area with live token count & fullscreen button -->
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-xs ui-font" style="color: var(--text-muted);">Content</label>
+                  <span class="text-xs ui-font font-mono" style="color: var(--text-secondary);" data-content-tokens="${uid}"># ${tokens} tokens</span>
+                </div>
+                <div class="relative">
+                  <textarea rows="6" class="field-input pr-11 leading-relaxed resize-y" data-field="content" data-uid="${uid}" placeholder="Write lorebook prompt content...">${escapeHtml(entry.content)}</textarea>
+                  <button data-action="open-fullscreen" data-uid="${uid}"
+                    class="absolute top-2.5 right-2.5 p-1.5 rounded-lg border opacity-75 hover:opacity-100 transition"
+                    style="background: var(--bg-surface-2); border-color: var(--border-subtle); color: var(--text-secondary);"
+                    title="Expand editor fullscreen">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Accordion: Injection -->
+            ${renderAccordion(uid, 'injection', 'Injection', getInjectionSummary(entry), `
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div class="col-span-2">
+                  <label class="block text-xs ui-font mb-1" style="color: var(--text-muted);">Position</label>
+                  <select class="field-input text-sm" data-field="position" data-type="number" data-uid="${uid}">
+                    ${POSITIONS.map(p => `<option value="${p.value}" ${Number(entry.position) === p.value ? 'selected' : ''}>${p.label}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs ui-font mb-1" style="color: var(--text-muted);">Depth</label>
+                  <input type="number" class="field-input text-sm" data-field="depth" data-type="number" data-uid="${uid}" value="${entry.depth ?? 1}" min="0" />
+                </div>
+                <div>
+                  <label class="block text-xs ui-font mb-1" style="color: var(--text-muted);">Role</label>
+                  <select class="field-input text-sm" data-field="role" data-type="number" data-uid="${uid}">
+                    ${ROLES.map(r => `<option value="${r.value}" ${Number(entry.role) === r.value ? 'selected' : ''}>${r.short}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="col-span-2 sm:col-span-1">
+                  <label class="block text-xs ui-font mb-1" style="color: var(--text-muted);">Order</label>
+                  <input type="number" class="field-input text-sm" data-field="order" data-type="number" data-uid="${uid}" value="${entry.order ?? 100}" />
+                </div>
+              </div>
+            `)}
+
+            <!-- Accordion: Activation -->
+            ${renderAccordion(uid, 'activation', 'Activation', getActivationSummary(entry), `
+              <div class="space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-xs ui-font mb-1" style="color: var(--text-muted);">Activation method</label>
+                    <select class="field-input text-sm" data-field="activationMethod" data-uid="${uid}">
+                      <option value="normal" ${!entry.constant && !entry.vectorized ? 'selected' : ''}>Keyword Trigger</option>
+                      <option value="constant" ${entry.constant ? 'selected' : ''}>Constant</option>
+                      <option value="vectorized" ${entry.vectorized && !entry.constant ? 'selected' : ''}>Vectorized</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs ui-font mb-1" style="color: var(--text-muted);">Status</label>
+                    <select class="field-input text-sm" data-field="disable" data-type="boolean-invert" data-uid="${uid}">
+                      <option value="enabled" ${!entry.disable ? 'selected' : ''}>Enabled</option>
+                      <option value="disabled" ${entry.disable ? 'selected' : ''}>Disabled</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs ui-font mb-1" style="color: var(--text-muted);">Probability mode</label>
+                  <select class="field-input text-sm" data-field="useProbability" data-type="boolean-select" data-uid="${uid}">
+                    <option value="true" ${entry.useProbability ? 'selected' : ''}>Use chance</option>
+                    <option value="false" ${!entry.useProbability ? 'selected' : ''}>Always trigger (100%)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <div class="text-xs ui-font mb-2" style="color: var(--text-muted);">Matching rules</div>
+                  <div class="grid grid-cols-2 gap-2.5 text-sm">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                      <input type="checkbox" class="lore-checkbox" data-field="selective" data-uid="${uid}" ${entry.selective ? 'checked' : ''} />
+                      <span>Selective</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                      <input type="checkbox" class="lore-checkbox" data-field="caseSensitive" data-uid="${uid}" ${entry.caseSensitive ? 'checked' : ''} />
+                      <span>Case Sensitive</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                      <input type="checkbox" class="lore-checkbox" data-field="matchWholeWords" data-uid="${uid}" ${entry.matchWholeWords ? 'checked' : ''} />
+                      <span>Match Whole Words</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                      <input type="checkbox" class="lore-checkbox" data-field="useRegex" data-uid="${uid}" ${entry.useRegex ? 'checked' : ''} />
+                      <span>Use Regex</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                  <div>
+                    <label class="block text-xs ui-font mb-1" style="color: var(--text-muted);">Probability %</label>
+                    <input type="number" class="field-input text-sm" data-field="probability" data-type="number" data-uid="${uid}" value="${entry.probability ?? 100}" min="0" max="100" />
+                  </div>
+                  <div>
+                    <label class="block text-xs ui-font mb-1" style="color: var(--text-muted);">Scan Depth</label>
+                    <input type="number" class="field-input text-sm" data-field="scanDepth" data-type="nullable-number" data-uid="${uid}" value="${entry.scanDepth ?? ''}" placeholder="Default" min="0" />
+                  </div>
+                  <div class="col-span-2 sm:col-span-1">
+                    <label class="block text-xs ui-font mb-1" style="color: var(--text-muted);">Selective Logic</label>
+                    <select class="field-input text-sm" data-field="selectiveLogic" data-type="number" data-uid="${uid}">
+                      ${SELECTIVE_LOGIC.map(s => `<option value="${s.value}" ${Number(entry.selectiveLogic) === s.value ? 'selected' : ''}>${s.label}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+              </div>
+            `)}
+
+            <!-- Accordion: Group -->
+            ${renderAccordion(uid, 'group', 'Group', entry.group ? `${entry.group} (Weight: ${entry.groupWeight})` : 'None', `
+              <div class="space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div class="sm:col-span-2">
+                    <label class="block text-xs ui-font mb-1" style="color: var(--text-muted);">Group Name</label>
+                    <input type="text" class="field-input text-sm" data-field="group" data-uid="${uid}" value="${escapeHtml(entry.group || '')}" placeholder="Optional inclusion group..." />
+                  </div>
+                  <div>
+                    <label class="block text-xs ui-font mb-1" style="color: var(--text-muted);">Weight</label>
+                    <input type="number" class="field-input text-sm" data-field="groupWeight" data-type="number" data-uid="${uid}" value="${entry.groupWeight ?? 100}" min="0" />
+                  </div>
+                </div>
+                <label class="flex items-center gap-2 text-sm cursor-pointer">
+                  <input type="checkbox" class="lore-checkbox" data-field="groupOverride" data-uid="${uid}" ${entry.groupOverride ? 'checked' : ''} />
+                  <span>Group Override</span>
+                </label>
+              </div>
+            `)}
+
+            <!-- Accordion: Timing -->
+            ${renderAccordion(uid, 'timing', 'Timing', `Priority: ${entry.priority ?? 10}, Sticky: ${entry.sticky ?? 0}`, `
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div>
+                  <label class="block text-xs ui-font mb-1" style="color: var(--text-muted);">Priority</label>
+                  <input type="number" class="field-input text-sm" data-field="priority" data-type="number" data-uid="${uid}" value="${entry.priority ?? 10}" />
+                </div>
+                <div>
+                  <label class="block text-xs ui-font mb-1" style="color: var(--text-muted);">Sticky</label>
+                  <input type="number" class="field-input text-sm" data-field="sticky" data-type="number" data-uid="${uid}" value="${entry.sticky ?? 0}" min="0" />
+                </div>
+                <div>
+                  <label class="block text-xs ui-font mb-1" style="color: var(--text-muted);">Cooldown</label>
+                  <input type="number" class="field-input text-sm" data-field="cooldown" data-type="number" data-uid="${uid}" value="${entry.cooldown ?? 0}" min="0" />
+                </div>
+                <div>
+                  <label class="block text-xs ui-font mb-1" style="color: var(--text-muted);">Delay</label>
+                  <input type="number" class="field-input text-sm" data-field="delay" data-type="number" data-uid="${uid}" value="${entry.delay ?? 0}" min="0" />
+                </div>
+              </div>
+            `)}
+
+            <!-- Accordion: Recursion -->
+            ${renderAccordion(uid, 'recursion', 'Recursion', (entry.preventRecursion || entry.excludeRecursion || entry.delayUntilRecursion) ? 'Custom' : 'Default', `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" class="lore-checkbox" data-field="preventRecursion" data-uid="${uid}" ${entry.preventRecursion ? 'checked' : ''} />
+                  <span>Prevent Recursion</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" class="lore-checkbox" data-field="excludeRecursion" data-uid="${uid}" ${entry.excludeRecursion ? 'checked' : ''} />
+                  <span>Exclude Recursion</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" class="lore-checkbox" data-field="delayUntilRecursion" data-uid="${uid}" ${entry.delayUntilRecursion ? 'checked' : ''} />
+                  <span>Delay Until Recursion</span>
+                </label>
+              </div>
+            `)}
+
+            <!-- Accordion: Metadata -->
+            ${renderAccordion(uid, 'metadata', 'Metadata', `UID: ${String(entry.uid).slice(0, 8)}…`, `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs ui-font mb-1" style="color: var(--text-muted);">UID</label>
+                  <input type="text" class="field-input text-xs font-mono opacity-75" value="${uid}" readonly />
+                </div>
+                <div>
+                  <label class="block text-xs ui-font mb-1" style="color: var(--text-muted);">Automation ID</label>
+                  <input type="text" class="field-input text-sm" data-field="automationId" data-uid="${uid}" value="${escapeHtml(entry.automationId || '')}" placeholder="Optional ID..." />
+                </div>
+              </div>
+            `)}
+
+            <!-- Entry Footer Actions -->
+            <div class="flex items-center justify-between pt-2">
+              <button data-action="duplicate-entry" data-uid="${uid}" class="btn-secondary ui-font text-xs px-3 py-2">
+                Duplicate Entry
+              </button>
+              <button data-action="delete-entry" data-uid="${uid}" class="btn-danger ui-font text-xs px-3 py-2">
+                Delete Entry
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderAccordion(uid, sectionKey, title, summary, innerHtml) {
+        const open = isSectionOpen(uid, sectionKey);
+        return `
+          <div class="surface-nested overflow-hidden">
+            <button data-action="toggle-section" data-uid="${uid}" data-section="${sectionKey}"
+              class="w-full px-3.5 py-2.5 flex items-center gap-2 text-left hover:opacity-90 transition">
+              <svg class="w-3.5 h-3.5 shrink-0 transition-transform duration-150 ${open ? 'rotate-90' : ''}" style="color: var(--text-muted);" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+              <span class="text-xs ui-font font-semibold shrink-0">${title}</span>
+              <span class="text-xs ui-font truncate ml-1" style="color: var(--text-muted);">${escapeHtml(summary)}</span>
+            </button>
+            ${open ? `<div class="px-3.5 pb-3.5 pt-2 border-t" style="border-color: var(--border-subtle);">${innerHtml}</div>` : ''}
+          </div>
+        `;
+      }
+
+      /* -----------------------------------------------------------------------
+         DRAG & DROP (SortableJS)
+         ----------------------------------------------------------------------- */
+      function destroySortable() {
+        if (sortableInstance) {
+          sortableInstance.destroy();
+          sortableInstance = null;
+        }
+      }
+
+      function initSortable(enabled) {
+        destroySortable();
+        if (!enabled || typeof Sortable === 'undefined') return;
+
+        const el = document.getElementById('entries-list');
+        sortableInstance = Sortable.create(el, {
+          handle: '.drag-handle',
+          animation: 180,
+          ghostClass: 'sortable-ghost',
+          chosenClass: 'sortable-chosen',
+          delayOnTouchOnly: true,
+          delay: 60,
+          onEnd: evt => {
+            if (evt.oldIndex === evt.newIndex) return;
+            const book = getActiveBook();
+            const [moved] = book.entries.splice(evt.oldIndex, 1);
+            book.entries.splice(evt.newIndex, 0, moved);
+            saveState();
+            showToast('Order updated');
+          }
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         BULK SELECTION BAR
+         ----------------------------------------------------------------------- */
+      function renderBulkBar() {
+        const bar = document.getElementById('bulk-bar');
+        const label = document.getElementById('select-btn-label');
+        const count = ui.selectedIds.size;
+
+        label.textContent = ui.selectMode ? 'Done' : 'Select';
+        document.getElementById('bulk-count-badge').textContent = `${count} selected`;
+
+        if (ui.selectMode || count > 0) {
+          bar.classList.remove('hidden');
+        } else {
+          bar.classList.add('hidden');
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         TOKEN COUNTS MODAL (Matches Screenshot 5)
+         ----------------------------------------------------------------------- */
+      function openTokenModal() {
+        const book = getActiveBook();
+        document.getElementById('token-modal-bookname').textContent = book.name || 'Untitled Lorebook';
+
+        const active = book.entries.filter(e => !e.disable);
+        const disabled = book.entries.filter(e => e.disable);
+
+        const activeTotal = active.reduce((s, e) => s + estimateTokens(e.content), 0);
+        const disabledTotal = disabled.reduce((s, e) => s + estimateTokens(e.content), 0);
+
+        const renderTokenRow = (e, isDisabled) => {
+          const tok = estimateTokens(e.content);
+          return `
+            <details class="border-b last:border-b-0" style="border-color: var(--border-subtle);">
+              <summary class="px-3.5 py-2.5 flex items-center justify-between gap-2 cursor-pointer select-none list-none hover:opacity-85">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-xs opacity-60">▾</span>
+                  <span class="truncate text-sm font-medium">${escapeHtml(e.comment || 'Untitled Entry')}</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0 ui-font">
+                  ${isDisabled ? `<span class="text-[11px] px-2 py-0.5 rounded-md" style="background: var(--bg-app); color: var(--text-muted);">Disabled</span>` : ''}
+                  <span class="font-mono text-sm font-medium">${tok.toLocaleString()}</span>
+                </div>
+              </summary>
+              <div class="px-4 pb-3 pt-1 text-xs whitespace-pre-wrap break-words" style="color: var(--text-secondary); background: var(--bg-input);">
+                ${escapeHtml(e.content || '(Empty content)')}
+              </div>
+            </details>
+          `;
+        };
+
+        document.getElementById('token-modal-body').innerHTML = `
+          <!-- Highlight Banner -->
+          <div class="surface-nested px-4 py-3 flex items-center gap-2.5 font-semibold text-sm sm:text-base">
+            <span class="font-mono opacity-80">#</span>
+            <span>Active entries: ${activeTotal.toLocaleString()} tokens across ${active.length} ${active.length === 1 ? 'entry' : 'entries'}</span>
+          </div>
+
+          <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">
+            Active and disabled entry content is counted separately. Keys and other activation settings are not prompt content.
+          </p>
+
+          <!-- Active Section -->
+          <div class="space-y-2">
+            <div class="text-sm font-semibold">Active entries</div>
+            <div class="surface-nested overflow-hidden">
+              ${active.length ? active.map(e => renderTokenRow(e, false)).join('') : `<div class="p-3.5 text-xs" style="color: var(--text-muted);">No active entries.</div>`}
+            </div>
+          </div>
+
+          <!-- Disabled Section -->
+          <div class="space-y-2">
+            <div class="text-sm font-semibold">Disabled entries: ${disabledTotal.toLocaleString()} tokens</div>
+            <div class="surface-nested overflow-hidden">
+              ${disabled.length ? disabled.map(e => renderTokenRow(e, true)).join('') : `<div class="p-3.5 text-xs" style="color: var(--text-muted);">No disabled entries.</div>`}
+            </div>
+          </div>
+        `;
+
+        document.getElementById('modal-tokens').classList.remove('hidden');
+      }
+
+      /* -----------------------------------------------------------------------
+         IMPORT / EXPORT (JanitorAI & SillyTavern World Info JSON Compatible)
+         ----------------------------------------------------------------------- */
+      function exportActiveBook() {
+        const book = getActiveBook();
+        const entriesObj = {};
+
+        book.entries.forEach((e, idx) => {
+          entriesObj[String(idx)] = {
+            uid: idx,
+            key: Array.isArray(e.key) ? e.key : [],
+            keysecondary: Array.isArray(e.keysecondary) ? e.keysecondary : [],
+            comment: e.comment || '',
+            content: e.content || '',
+            constant: Boolean(e.constant),
+            vectorized: Boolean(e.vectorized),
+            selective: Boolean(e.selective),
+            selectiveLogic: Number(e.selectiveLogic) || 0,
+            addMemo: true,
+            order: Number(e.order) || 0,
+            position: Number(e.position) || 0,
+            disable: Boolean(e.disable),
+            excludeRecursion: Boolean(e.excludeRecursion),
+            preventRecursion: Boolean(e.preventRecursion),
+            delayUntilRecursion: Boolean(e.delayUntilRecursion),
+            probability: Number(e.probability ?? 100),
+            useProbability: Boolean(e.useProbability),
+            depth: Number(e.depth ?? 4),
+            group: e.group || '',
+            groupOverride: Boolean(e.groupOverride),
+            groupWeight: Number(e.groupWeight ?? 100),
+            scanDepth: e.scanDepth === null || e.scanDepth === '' ? null : Number(e.scanDepth),
+            caseSensitive: Boolean(e.caseSensitive),
+            matchWholeWords: Boolean(e.matchWholeWords),
+            useGroupScoring: null,
+            automationId: e.automationId || '',
+            role: Number(e.role) || 0,
+            sticky: Number(e.sticky) || 0,
+            cooldown: Number(e.cooldown) || 0,
+            delay: Number(e.delay) || 0,
+            // Loreloom / Extended metadata preserved safely
+            extensions: {
+              folder: e.folder || 'Unfiled',
+              tags: e.tags || [],
+              outletName: e.outletName || '',
+              useRegex: Boolean(e.useRegex),
+              priority: Number(e.priority ?? 10)
+            }
+          };
+        });
+
+        const payload = {
+          name: book.name || 'Lorebook',
+          description: book.description || '',
+          scan_depth: Number(book.scanDepth ?? 4),
+          entries: entriesObj
+        };
+
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const safeName = (book.name || 'lorebook').toLowerCase().replace(/[^a-z0-9-_]+/g, '_');
+        a.href = url;
+        a.download = `${safeName}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Exported JSON lorebook');
+      }
+
+      function importLorebookJson(file) {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            // Support SillyTavern/JanitorAI { entries: { "0": {...} } } OR Character Card V2 { entries: [...] } OR nested character_book
+            const root = data.character_book || data;
+            let rawEntries = [];
+
+            if (Array.isArray(root.entries)) {
+              rawEntries = root.entries;
+            } else if (root.entries && typeof root.entries === 'object') {
+              rawEntries = Object.values(root.entries);
+            } else if (Array.isArray(data)) {
+              rawEntries = data;
+            } else {
+              throw new Error('Unrecognized lorebook JSON structure.');
+            }
+
+            const mappedEntries = rawEntries.map((item, idx) => {
+              const ext = item.extensions || {};
+              const parseKeys = k => Array.isArray(k)
+                ? k.map(s => String(s).trim()).filter(Boolean)
+                : (typeof k === 'string' ? k.split(',').map(s => s.trim()).filter(Boolean) : []);
+
+              return createDefaultEntry({
+                uid: uuid(),
+                comment: item.comment || item.name || `Entry ${idx + 1}`,
+                outletName: item.outletName || ext.outletName || '',
+                folder: item.folder || ext.folder || 'Unfiled',
+                tags: Array.isArray(item.tags) ? item.tags : (Array.isArray(ext.tags) ? ext.tags : []),
+                key: parseKeys(item.key ?? item.keys),
+                keysecondary: parseKeys(item.keysecondary ?? item.secondary_keys),
+                content: item.content || '',
+                position: typeof item.position === 'number' ? item.position : 4,
+                depth: item.depth ?? ext.depth ?? 1,
+                role: item.role ?? ext.role ?? 0,
+                order: item.order ?? item.insertion_order ?? idx,
+                constant: Boolean(item.constant),
+                vectorized: Boolean(item.vectorized),
+                disable: Boolean(item.disable ?? (item.enabled === false)),
+                useProbability: item.useProbability !== undefined ? Boolean(item.useProbability) : true,
+                probability: item.probability ?? 100,
+                selective: item.selective !== undefined ? Boolean(item.selective) : true,
+                selectiveLogic: Number(item.selectiveLogic ?? 0),
+                caseSensitive: Boolean(item.caseSensitive ?? item.case_sensitive),
+                matchWholeWords: Boolean(item.matchWholeWords ?? ext.match_whole_words),
+                useRegex: Boolean(item.useRegex ?? ext.useRegex),
+                scanDepth: item.scanDepth ?? null,
+                group: item.group || '',
+                groupWeight: item.groupWeight ?? 100,
+                groupOverride: Boolean(item.groupOverride),
+                priority: item.priority ?? ext.priority ?? 10,
+                sticky: item.sticky ?? 0,
+                cooldown: item.cooldown ?? 0,
+                delay: item.delay ?? 0,
+                preventRecursion: Boolean(item.preventRecursion),
+                excludeRecursion: Boolean(item.excludeRecursion),
+                delayUntilRecursion: Boolean(item.delayUntilRecursion),
+                automationId: item.automationId || ''
+              });
+            });
+
+            const newBook = {
+              id: uuid(),
+              name: root.name || file.name.replace(/\.json$/i, ''),
+              description: root.description || '',
+              folder: '',
+              source: 'Imported from file',
+              scanDepth: root.scan_depth ?? 4,
+              entries: mappedEntries
+            };
+
+            state.books.unshift(newBook);
+            state.activeBookId = newBook.id;
+            ui.expandedEntryIds.clear();
+            ui.selectedIds.clear();
+            saveState();
+            renderAll();
+            showToast(`Imported "${newBook.name}" (${mappedEntries.length} entries)`);
+          } catch (err) {
+            console.error(err);
+            showToast('Invalid JSON lorebook file');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      /* -----------------------------------------------------------------------
+         EVENT HANDLERS
+         ----------------------------------------------------------------------- */
+      function renderAll() {
+        renderBookHeader();
+        renderEntries();
+      }
+
+      function setupEvents() {
+        // Book Switcher
+        document.getElementById('book-switcher').addEventListener('change', e => {
+          state.activeBookId = e.target.value;
+          ui.expandedEntryIds.clear();
+          ui.selectedIds.clear();
+          ui.filterFolder = 'all';
+          saveState();
+          renderAll();
+        });
+
+        // Toggle Book Settings
+        document.getElementById('toggle-book-settings').addEventListener('click', () => {
+          ui.bookSettingsOpen = !ui.bookSettingsOpen;
+          renderBookHeader();
+        });
+
+        // Book Settings Inputs
+        document.getElementById('book-name-input').addEventListener('input', e => {
+          const book = getActiveBook();
+          book.name = e.target.value;
+          saveState();
+          const opt = document.querySelector(`#book-switcher option[value="${book.id}"]`);
+          if (opt) opt.textContent = book.name || 'Untitled Lorebook';
+        });
+
+        document.getElementById('book-desc-input').addEventListener('input', e => {
+          getActiveBook().description = e.target.value;
+          saveState();
+        });
+
+        document.getElementById('book-folder-input').addEventListener('input', e => {
+          getActiveBook().folder = e.target.value;
+          saveState();
+        });
+
+        document.getElementById('book-scan-depth').addEventListener('input', e => {
+          getActiveBook().scanDepth = Number(e.target.value) || 0;
+          saveState();
+        });
+
+        // New Book
+        document.getElementById('btn-new-book').addEventListener('click', async () => {
+          const name = await openDialog({
+            title: 'Create New Lorebook',
+            message: 'Give your new lorebook a name.',
+            confirmText: 'Create',
+            showInput: true,
+            inputDefault: 'New Lorebook'
+          });
+          if (name === null) return;
+          const newBook = {
+            id: uuid(),
+            name: name.trim() || 'Untitled Lorebook',
+            description: '',
+            folder: '',
+            source: 'Local Draft',
+            scanDepth: 4,
+            entries: []
+          };
+          state.books.unshift(newBook);
+          state.activeBookId = newBook.id;
+          ui.expandedEntryIds.clear();
+          ui.selectedIds.clear();
+          saveState();
+          renderAll();
+          showToast('Created new lorebook');
+        });
+
+        // Duplicate Book
+        document.getElementById('btn-duplicate-book').addEventListener('click', () => {
+          const orig = getActiveBook();
+          const clone = JSON.parse(JSON.stringify(orig));
+          clone.id = uuid();
+          clone.name = `${orig.name} (Copy)`;
+          clone.source = 'Local Copy';
+          clone.entries = clone.entries.map(e => ({ ...e, uid: uuid() }));
+          state.books.unshift(clone);
+          state.activeBookId = clone.id;
+          saveState();
+          renderAll();
+          showToast('Lorebook duplicated');
+        });
+
+        // Delete Book
+        document.getElementById('btn-delete-book').addEventListener('click', async () => {
+          const book = getActiveBook();
+          const ok = await openDialog({
+            title: 'Delete Lorebook?',
+            message: `This will permanently delete "${book.name}" and all ${book.entries.length} entries inside it.`,
+            confirmText: 'Delete Book',
+            danger: true
+          });
+          if (!ok) return;
+
+          state.books = state.books.filter(b => b.id !== book.id);
+          if (state.books.length === 0) {
+            const fresh = {
+              id: uuid(),
+              name: 'My Lorebook',
+              description: '',
+              folder: '',
+              source: 'Local Draft',
+              scanDepth: 4,
+              entries: []
+            };
+            state.books.push(fresh);
+          }
+          state.activeBookId = state.books[0].id;
+          ui.expandedEntryIds.clear();
+          ui.selectedIds.clear();
+          saveState();
+          renderAll();
+          showToast('Lorebook deleted');
+        });
+
+        // Import / Export
+        const fileInput = document.getElementById('file-import-input');
+        document.getElementById('btn-import').addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', e => {
+          if (e.target.files?.[0]) {
+            importLorebookJson(e.target.files[0]);
+            e.target.value = '';
+          }
+        });
+        document.getElementById('btn-export').addEventListener('click', exportActiveBook);
+        document.getElementById('btn-export-inline').addEventListener('click', exportActiveBook);
+
+        // New Entry
+        const addNewEntry = () => {
+          const book = getActiveBook();
+          const entry = createDefaultEntry({
+            comment: `Entry ${book.entries.length + 1}`,
+            order: book.entries.length
+          });
+          book.entries.unshift(entry);
+          ui.expandedEntryIds.add(entry.uid);
+          saveState();
+          renderAll();
+          showToast('New entry added');
+        };
+        document.getElementById('btn-new-entry').addEventListener('click', addNewEntry);
+        document.getElementById('btn-empty-new').addEventListener('click', addNewEntry);
+
+        // Search, Sort, Filters
+        document.getElementById('search-entries').addEventListener('input', e => {
+          ui.searchQuery = e.target.value;
+          renderEntries();
+        });
+        document.getElementById('sort-select').addEventListener('change', e => {
+          ui.sortBy = e.target.value;
+          renderEntries();
+        });
+        document.getElementById('filter-status').addEventListener('change', e => {
+          ui.filterStatus = e.target.value;
+          renderEntries();
+        });
+        document.getElementById('filter-folder').addEventListener('change', e => {
+          ui.filterFolder = e.target.value;
+          renderEntries();
+        });
+
+        // Select Mode Toggle
+        document.getElementById('btn-toggle-select').addEventListener('click', () => {
+          ui.selectMode = !ui.selectMode;
+          if (!ui.selectMode) ui.selectedIds.clear();
+          renderEntries();
+        });
+
+        // Bulk Actions
+        document.getElementById('btn-bulk-select-all').addEventListener('click', () => {
+          const visible = getVisibleEntries();
+          const allSelected = visible.every(e => ui.selectedIds.has(e.uid));
+          if (allSelected) {
+            visible.forEach(e => ui.selectedIds.delete(e.uid));
+          } else {
+            visible.forEach(e => ui.selectedIds.add(e.uid));
+          }
+          renderEntries();
+        });
+
+        document.getElementById('btn-bulk-enable').addEventListener('click', () => {
+          if (!ui.selectedIds.size) return;
+          const book = getActiveBook();
+          book.entries.forEach(e => {
+            if (ui.selectedIds.has(e.uid)) e.disable = false;
+          });
+          saveState();
+          renderAll();
+          showToast(`Enabled ${ui.selectedIds.size} entries`);
+        });
+
+        document.getElementById('btn-bulk-disable').addEventListener('click', () => {
+          if (!ui.selectedIds.size) return;
+          const book = getActiveBook();
+          book.entries.forEach(e => {
+            if (ui.selectedIds.has(e.uid)) e.disable = true;
+          });
+          saveState();
+          renderAll();
+          showToast(`Disabled ${ui.selectedIds.size} entries`);
+        });
+
+        document.getElementById('btn-bulk-folder').addEventListener('click', async () => {
+          if (!ui.selectedIds.size) return;
+          const folder = await openDialog({
+            title: 'Move to Folder',
+            message: `Move ${ui.selectedIds.size} selected entries into which folder?`,
+            confirmText: 'Move',
+            showInput: true,
+            inputDefault: 'Unfiled'
+          });
+          if (folder === null) return;
+          const book = getActiveBook();
+          book.entries.forEach(e => {
+            if (ui.selectedIds.has(e.uid)) e.folder = folder.trim() || 'Unfiled';
+          });
+          saveState();
+          renderAll();
+          showToast('Moved entries to folder');
+        });
+
+        document.getElementById('btn-bulk-delete').addEventListener('click', async () => {
+          const count = ui.selectedIds.size;
+          if (!count) return;
+          const ok = await openDialog({
+            title: `Delete ${count} ${count === 1 ? 'Entry' : 'Entries'}?`,
+            message: 'Selected entries will be permanently removed from this lorebook.',
+            confirmText: `Delete (${count})`,
+            danger: true
+          });
+          if (!ok) return;
+
+          const book = getActiveBook();
+          book.entries = book.entries.filter(e => !ui.selectedIds.has(e.uid));
+          ui.selectedIds.clear();
+          ui.selectMode = false;
+          saveState();
+          renderAll();
+          showToast(`Deleted ${count} entries`);
+        });
+
+        // Token Counts Modal
+        document.getElementById('btn-token-counts').addEventListener('click', openTokenModal);
+
+        // Appearance Modal
+        document.getElementById('btn-appearance').addEventListener('click', () => {
+          document.getElementById('modal-appearance').classList.remove('hidden');
+        });
+
+        document.querySelectorAll('[data-set-theme]').forEach(btn => {
+          btn.addEventListener('click', () => applyPrefs({ theme: btn.dataset.setTheme }));
+        });
+        document.querySelectorAll('[data-set-font]').forEach(btn => {
+          btn.addEventListener('click', () => applyPrefs({ font: btn.dataset.setFont }));
+        });
+        document.querySelectorAll('[data-set-size]').forEach(btn => {
+          btn.addEventListener('click', () => applyPrefs({ size: btn.dataset.setSize }));
+        });
+
+        // Close Modal Buttons & Backdrop Clicks
+        document.querySelectorAll('[data-close-modal]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById(btn.dataset.closeModal).classList.add('hidden');
+            if (btn.dataset.closeModal === 'modal-fullscreen') {
+              ui.fullscreenEntryId = null;
+              renderAll();
+            }
+          });
+        });
+
+        ['modal-tokens', 'modal-appearance', 'modal-fullscreen'].forEach(id => {
+          const el = document.getElementById(id);
+          el.addEventListener('click', e => {
+            if (e.target === el) {
+              el.classList.add('hidden');
+              if (id === 'modal-fullscreen') {
+                ui.fullscreenEntryId = null;
+                renderAll();
+              }
+            }
+          });
+        });
+
+        // Fullscreen Textarea Sync
+        document.getElementById('fullscreen-textarea').addEventListener('input', e => {
+          if (!ui.fullscreenEntryId) return;
+          const entry = getActiveBook().entries.find(en => en.uid === ui.fullscreenEntryId);
+          if (!entry) return;
+          entry.content = e.target.value;
+          document.getElementById('fullscreen-tokens').textContent = `# ${estimateTokens(entry.content)} tokens`;
+          saveState();
+        });
+
+        /* ---------------------------------------------------------------------
+           DELEGATED EVENTS FOR ENTRIES LIST
+           --------------------------------------------------------------------- */
+        const listEl = document.getElementById('entries-list');
+
+        listEl.addEventListener('click', async e => {
+          const actionEl = e.target.closest('[data-action]');
+          if (!actionEl) return;
+
+          const action = actionEl.dataset.action;
+          const uid = actionEl.dataset.uid;
+          const book = getActiveBook();
+          const entry = book.entries.find(en => en.uid === uid);
+
+          if (action === 'toggle-expand') {
+            if (ui.expandedEntryIds.has(uid)) ui.expandedEntryIds.delete(uid);
+            else ui.expandedEntryIds.add(uid);
+            renderEntries();
+          } else if (action === 'toggle-section') {
+            const sec = actionEl.dataset.section;
+            if (!ui.expandedSections[uid]) ui.expandedSections[uid] = {};
+            ui.expandedSections[uid][sec] = !ui.expandedSections[uid][sec];
+            renderEntries();
+          } else if (action === 'quick-toggle-disable' && entry) {
+            entry.disable = !entry.disable;
+            saveState();
+            renderAll();
+          } else if (action === 'duplicate-entry' && entry) {
+            const copy = JSON.parse(JSON.stringify(entry));
+            copy.uid = uuid();
+            copy.comment = `${entry.comment || 'Entry'} (Copy)`;
+            const idx = book.entries.findIndex(en => en.uid === uid);
+            book.entries.splice(idx + 1, 0, copy);
+            saveState();
+            renderAll();
+            showToast('Entry duplicated');
+          } else if (action === 'delete-entry' && entry) {
+            const ok = await openDialog({
+              title: 'Delete Entry?',
+              message: `Remove "${entry.comment || 'Untitled Entry'}" from this lorebook?`,
+              confirmText: 'Delete',
+              danger: true
+            });
+            if (!ok) return;
+            book.entries = book.entries.filter(en => en.uid !== uid);
+            ui.expandedEntryIds.delete(uid);
+            ui.selectedIds.delete(uid);
+            saveState();
+            renderAll();
+            showToast('Entry deleted');
+          } else if (action === 'add-tag' && entry) {
+            const input = document.getElementById(`tag-input-${uid}`);
+            const val = input?.value.trim();
+            if (!val) return;
+            if (!Array.isArray(entry.tags)) entry.tags = [];
+            if (!entry.tags.includes(val)) entry.tags.push(val);
+            saveState();
+            renderEntries();
+          } else if (action === 'remove-tag' && entry) {
+            const idx = Number(actionEl.dataset.tagIndex);
+            entry.tags.splice(idx, 1);
+            saveState();
+            renderEntries();
+          } else if (action === 'open-fullscreen' && entry) {
+            ui.fullscreenEntryId = uid;
+            document.getElementById('fullscreen-title').textContent = entry.comment || 'Edit Content';
+            document.getElementById('fullscreen-textarea').value = entry.content || '';
+            document.getElementById('fullscreen-tokens').textContent = `# ${estimateTokens(entry.content)} tokens`;
+            document.getElementById('modal-fullscreen').classList.remove('hidden');
+            setTimeout(() => document.getElementById('fullscreen-textarea').focus(), 40);
+          }
+        });
+
+        // Checkbox Selection & Field Inputs
+        listEl.addEventListener('change', e => {
+          const target = e.target;
+
+          if (target.dataset.action === 'select-entry') {
+            const uid = target.dataset.uid;
+            if (target.checked) ui.selectedIds.add(uid);
+            else ui.selectedIds.delete(uid);
+            renderBulkBar();
+            return;
+          }
+
+          const field = target.dataset.field;
+          const uid = target.dataset.uid;
+          if (!field || !uid) return;
+
+          const entry = getActiveBook().entries.find(en => en.uid === uid);
+          if (!entry) return;
+
+          if (target.type === 'checkbox') {
+            entry[field] = target.checked;
+            saveState();
+            renderAll();
+            return;
+          }
+
+          if (field === 'activationMethod') {
+            entry.constant = target.value === 'constant';
+            entry.vectorized = target.value === 'vectorized';
+            saveState();
+            renderAll();
+            return;
+          }
+
+          if (target.dataset.type === 'boolean-invert') {
+            entry[field] = target.value === 'disabled';
+            saveState();
+            renderAll();
+            return;
+          }
+
+          if (target.dataset.type === 'boolean-select') {
+            entry[field] = target.value === 'true';
+            saveState();
+            renderAll();
+            return;
+          }
+
+          if (target.dataset.type === 'number') {
+            entry[field] = Number(target.value) || 0;
+            saveState();
+            renderAll();
+            return;
+          }
+
+          if (target.dataset.type === 'nullable-number') {
+            entry[field] = target.value === '' ? null : Number(target.value);
+            saveState();
+            return;
+          }
+
+          if (field === 'folder') {
+            entry.folder = target.value.trim() || 'Unfiled';
+            saveState();
+            renderBookHeader();
+            return;
+          }
+        });
+
+        // Live typing without losing focus
+        listEl.addEventListener('input', e => {
+          const target = e.target;
+          const field = target.dataset.field;
+          const uid = target.dataset.uid;
+          if (!field || !uid || target.type === 'checkbox' || target.tagName === 'SELECT') return;
+
+          const entry = getActiveBook().entries.find(en => en.uid === uid);
+          if (!entry) return;
+
+          if (field === 'key' || field === 'keysecondary') {
+            entry[field] = target.value.split(',').map(s => s.trim()).filter(Boolean);
+          } else if (target.dataset.type === 'number') {
+            entry[field] = Number(target.value) || 0;
+          } else if (target.dataset.type === 'nullable-number') {
+            entry[field] = target.value === '' ? null : Number(target.value);
+          } else {
+            entry[field] = target.value;
+          }
+
+          if (field === 'content') {
+            const tok = estimateTokens(entry.content);
+            const liveTok = document.querySelector(`[data-content-tokens="${uid}"]`);
+            if (liveTok) liveTok.textContent = `# ${tok} tokens`;
+            const badge = document.querySelector(`[data-token-badge="${uid}"]`);
+            if (badge) badge.textContent = `${tok} tok`;
+            renderBookHeader();
+          } else if (field === 'comment') {
+            const card = target.closest('article');
+            const h3 = card?.querySelector('h3');
+            if (h3) h3.textContent = entry.comment || 'Untitled Entry';
+          }
+
+          saveState();
+        });
+
+        // Allow pressing Enter inside tag input
+        listEl.addEventListener('keydown', e => {
+          if (e.key === 'Enter' && e.target.id?.startsWith('tag-input-')) {
+            e.preventDefault();
+            const uid = e.target.id.replace('tag-input-', '');
+            const btn = listEl.querySelector(`[data-action="add-tag"][data-uid="${uid}"]`);
+            if (btn) btn.click();
+          }
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         BOOT
+         ----------------------------------------------------------------------- */
+      loadPrefs();
+      setupEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
